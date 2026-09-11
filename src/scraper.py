@@ -97,7 +97,8 @@ def parse_card_node(node):
     if not (image_name and card_id):
         return None
 
-    chinese_name = node_json.get("title", {}).get("zh-Hans")
+    # title 与 json 一样可能缺省或为 null，取不到时回落到 unknown
+    chinese_name = (node_json.get("title") or {}).get("zh-Hans")
     title = sanitize_filename(chinese_name if chinese_name else "unknown")
     return card_id, image_name, title
 
@@ -171,10 +172,10 @@ def scrape_all_cards():
                     else:
                         failed_downloads += 1
 
-                if has_next:
-                    offset += PAGE_SIZE
-                else:
+                # 空页却仍报 hasNextPage 时直接收尾，避免无限翻页空转
+                if not has_next or not edges:
                     break
+                offset += PAGE_SIZE
 
             if failed_downloads:
                 reason = "请求失败" if failed_downloads < 0 else f"{failed_downloads} 张图片下载失败"
