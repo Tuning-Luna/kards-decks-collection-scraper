@@ -7,7 +7,6 @@ import time
 from io import BytesIO
 
 from curl_cffi import requests
-from curl_cffi.const import CurlHttpVersion
 from PIL import Image
 
 from src.config import IMAGE_BASE_URL, PROXIES, REQUEST_DELAY_RANGE, USER_AGENT
@@ -49,7 +48,6 @@ def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=3):
                 proxies=PROXIES,
                 timeout=20,
                 verify=True,
-                http_version=CurlHttpVersion.V1_0,
             )
 
             if response.status_code != 200:
