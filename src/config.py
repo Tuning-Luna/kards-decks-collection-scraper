@@ -6,8 +6,8 @@ from curl_cffi.requests import ProxySpec
 API_URL = "https://herokuapi.kards.com/graphql"
 
 # 卡牌图片基础 URL
-# v52 = 澳新风暴扩展包及 7 月平衡性调整版本；zh-Hans = 简中语言
-IMAGE_BASE_URL = "https://www.kards.com/images/card/v52/zh-Hans/"
+# v53 = 澳新风暴火山环带扩展包；zh-Hans = 简中语言
+IMAGE_BASE_URL = "https://www.kards.com/images/card/v53/zh-Hans/"
 
 # ---- 代理配置 ----
 PROXIES: ProxySpec = {
@@ -47,19 +47,7 @@ NATION_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0]
 # 传0的时候爬取所有国家，前面国家爬虫过了，只剩下中立国家
 
 # 国家 ID → 中文名称
-NATION_NAMES = {
-    1: "苏联",
-    2: "美国",
-    3: "日本",
-    4: "德国",
-    5: "英国",
-    6: "法国",
-    7: "意大利",
-    8: "波兰",
-    9: "芬兰",
-    10:"澳新军团",
-    0: "中立"
-}
+NATION_NAMES = {1: "苏联", 2: "美国", 3: "日本", 4: "德国", 5: "英国", 6: "法国", 7: "意大利", 8: "波兰", 9: "芬兰", 10: "澳新军团", 0: "中立"}
 
 # ---- GraphQL 查询语句 ----
 CARDS_QUERY = """\
