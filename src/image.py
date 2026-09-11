@@ -9,12 +9,19 @@ from io import BytesIO
 from curl_cffi import requests
 from PIL import Image
 
-from src.config import IMAGE_BASE_URL, PROXIES, REQUEST_DELAY_RANGE, USER_AGENT
+from src.config import (
+    IMAGE_BASE_URL,
+    PROXIES,
+    REQUEST_DELAY_RANGE,
+    REQUEST_TIMEOUT,
+    RETRY,
+    USER_AGENT,
+)
 
 logger = logging.getLogger(__name__)
 
 
-def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=3):
+def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=RETRY):
     """
     下载并保存单张卡牌图片
 
@@ -34,9 +41,16 @@ def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=3):
         "Referer": "https://www.kards.com/",
     }
 
-    os.makedirs(dest_dir, exist_ok=True)
+    if custom_filename:
+        save_name = custom_filename + ".png"
+    else:
+        base_name, _ = os.path.splitext(card_name)
+        save_name = base_name + ".png"
 
-    for attempt in range(retry):
+    os.makedirs(dest_dir, exist_ok=True)
+    path = os.path.join(dest_dir, save_name)
+
+    for attempt in range(1, retry + 1):
         try:
             # 请求之间随机等待，避免固定间隔形成规律流量
             time.sleep(random.uniform(*REQUEST_DELAY_RANGE))
@@ -46,35 +60,21 @@ def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=3):
                 headers=headers,
                 impersonate="chrome110",
                 proxies=PROXIES,
-                timeout=20,
+                timeout=REQUEST_TIMEOUT,
                 verify=True,
             )
+            response.raise_for_status()
 
-            if response.status_code != 200:
-                logger.warning("[%d] 请求失败 %s: %s", attempt + 1, response.status_code, img_url)
-                continue
-
-            try:
-                img = Image.open(BytesIO(response.content)).convert("RGBA")
-            except Exception as img_err:
-                logger.warning("[%d] 图片解码失败: %s", attempt + 1, img_err)
-                continue
-
-            if custom_filename:
-                save_name = custom_filename + ".png"
-            else:
-                base_name, _ = os.path.splitext(card_name)
-                save_name = base_name + ".png"
-
-            path = os.path.join(dest_dir, save_name)
-            img.save(path, "PNG")
+            # 源图是 AVIF，统一转成 RGBA 后存 PNG
+            Image.open(BytesIO(response.content)).convert("RGBA").save(path, "PNG")
 
             logger.info("已保存 %s", path)
             return True
-
         except Exception as e:
-            logger.warning("[%d] 失败: %s", attempt + 1, e)
-            time.sleep(1)
+            logger.warning("图片下载失败（第 %d/%d 次）%s: %s", attempt, retry, img_url, e)
+            if attempt < retry:
+                # 指数退避 + 抖动，与 API 请求保持一致；末次失败后不再空等
+                time.sleep(random.uniform(1, 2**attempt))
 
     logger.error("最终失败: %s", card_name)
     return False
