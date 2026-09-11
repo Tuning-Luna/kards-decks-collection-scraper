@@ -16,7 +16,9 @@ PROXIES: ProxySpec = {
 }
 
 # ---- 请求参数 ----
-REQUEST_TIMEOUT = 20
+# (连接超时, 读取超时)，单位秒。拆开设置：连接层故障能在 5s 内快速暴露，
+# 而响应较慢时仍有 20s 的读取余量
+REQUEST_TIMEOUT = (5, 20)
 RETRY = 3
 
 # ---- 请求节奏 ----

@@ -77,7 +77,9 @@ def fetch_card_page(nid, k, offset):
             return cards.get("edges", []), cards.get("pageInfo", {}).get("hasNextPage", False)
         except requests.exceptions.RequestException as e:
             logger.warning("请求失败（第 %d/%d 次）：%s", attempt, RETRY, e)
-            time.sleep(2**attempt)
+            if attempt < RETRY:
+                # 指数退避 + 抖动，避免重试挤在同一时刻；末次失败后不再空等
+                time.sleep(random.uniform(1, 2**attempt))
 
     raise requests.exceptions.RequestException(
         f"请求重试 {RETRY} 次仍失败：nid={nid} k={k} offset={offset}"
