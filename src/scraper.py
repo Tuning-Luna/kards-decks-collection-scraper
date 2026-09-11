@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import random
 import time
 
 from curl_cffi import requests  # noqa: ICN001 — 项目统一用 curl_cffi 以便走代理
@@ -15,8 +16,10 @@ from src.config import (
     NATION_IDS,
     NATION_NAMES,
     PROXIES,
+    REQUEST_DELAY_RANGE,
     REQUEST_TIMEOUT,
     RETRY,
+    STAGE_DELAY_RANGE,
 )
 from src.image import save_card_image
 from src.utils import sanitize_filename
@@ -55,7 +58,8 @@ def fetch_card_page(nid, k, offset):
 
     for attempt in range(1, RETRY + 1):
         try:
-            time.sleep(1)
+            # 请求之间随机等待，避免固定间隔形成规律流量
+            time.sleep(random.uniform(*REQUEST_DELAY_RANGE))
             response = requests.post(
                 API_URL,
                 headers=HEADERS,
@@ -173,11 +177,13 @@ def scrape_all_cards():
             if failed_downloads:
                 reason = "请求失败" if failed_downloads < 0 else f"{failed_downloads} 张图片下载失败"
                 logger.warning("组合 %s %s，不标记完成，下次续爬", key, reason)
-                continue
+            else:
+                completed.add(key)
+                _save_checkpoint(completed)
+                logger.info("完成组合：%s（%s，%dk）", key, nname, k)
 
-            completed.add(key)
-            _save_checkpoint(completed)
-            logger.info("完成组合：%s（%s，%dk）", key, nname, k)
+            # 阶段之间随机长延迟，避免长时间连续高强度抓取
+            time.sleep(random.uniform(*STAGE_DELAY_RANGE))
 
     logger.info("爬取完成")
 

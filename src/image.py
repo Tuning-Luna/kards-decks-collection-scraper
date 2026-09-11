@@ -2,6 +2,7 @@
 
 import logging
 import os
+import random
 import time
 from io import BytesIO
 
@@ -9,7 +10,7 @@ from curl_cffi import requests
 from curl_cffi.const import CurlHttpVersion
 from PIL import Image
 
-from src.config import IMAGE_BASE_URL, PROXIES
+from src.config import IMAGE_BASE_URL, PROXIES, REQUEST_DELAY_RANGE, USER_AGENT
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +29,9 @@ def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=3):
     """
     img_url = IMAGE_BASE_URL + card_name
 
+    # 与 API 请求共用同一份 User-Agent，避免两处取值漂移
     headers = {
-        "User-Agent": "Mozilla/5.0",
+        "User-Agent": USER_AGENT,
         "Referer": "https://www.kards.com/",
     }
 
@@ -37,7 +39,8 @@ def save_card_image(card_name, custom_filename=None, dest_dir="imgs", retry=3):
 
     for attempt in range(retry):
         try:
-            time.sleep(0.5)
+            # 请求之间随机等待，避免固定间隔形成规律流量
+            time.sleep(random.uniform(*REQUEST_DELAY_RANGE))
 
             response = requests.get(
                 img_url,

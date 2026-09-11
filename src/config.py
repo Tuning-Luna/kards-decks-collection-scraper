@@ -19,7 +19,17 @@ PROXIES: ProxySpec = {
 REQUEST_TIMEOUT = 20
 RETRY = 3
 
+# ---- 请求节奏 ----
+# 单次请求之间的随机延迟区间（秒）。随机化比数值大小更关键：
+# 固定间隔本身就是容易被识别的流量特征
+REQUEST_DELAY_RANGE = (0.5, 1.5)
+# 每完成一个「国家×费用」组合后的随机长延迟区间（秒）
+STAGE_DELAY_RANGE = (30, 90)
+
 # ---- HTTP 请求头 ----
+# 浏览器 User-Agent，API 请求与图片下载共用同一份，避免两处取值漂移
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36"
+
 HEADERS = {
     "accept": "*/*",
     "accept-language": "en-GB,en;q=0.9,zh-CN;q=0.8,zh;q=0.7",
@@ -35,7 +45,7 @@ HEADERS = {
     "sec-fetch-dest": "empty",
     "sec-fetch-mode": "cors",
     "sec-fetch-site": "same-site",
-    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+    "user-agent": USER_AGENT,
 }
 
 # ---- 爬取参数 ----
