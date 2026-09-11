@@ -45,10 +45,8 @@ def fetch_card_page(nid, k, offset):
         "showReserved": True,
         "kredits": [k],
         "offset": offset,
+        "nationIds": [nid],
     }
-    # 不为 0 时添加国家 ID，否则爬取所有国家（只剩中立国家）
-    if nid != 0:
-        variables_payload["nationIds"] = [nid]
 
     json_data = {
         "operationName": "getCards",

@@ -29,7 +29,7 @@ Edit `src/config.py`:
 | Key | Description | Default |
 | --- | --- | --- |
 | `PROXIES` | HTTP/HTTPS proxy | `http://127.0.0.1:7897` |
-| `NATION_IDS` | Faction IDs (0 = Neutral) | `[1..10, 0]` |
+| `NATION_IDS` | Faction IDs (11 = Neutral) | `[1..11]` |
 | `KOSTS` | Kredit costs to crawl | `[0..7]` |
 | `IMAGE_BASE_URL` | Change the language segment to switch locale | `.../zh-Hans/` |
 

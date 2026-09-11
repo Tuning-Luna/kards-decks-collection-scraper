@@ -28,7 +28,7 @@ python main.py          # 全量爬取；加 --debug 查看详细日志
 | 配置 | 说明 | 默认值 |
 | --- | --- | --- |
 | `PROXIES` | HTTP/HTTPS 代理 | `http://127.0.0.1:7897` |
-| `NATION_IDS` | 阵营 ID 列表（0 = 中立） | `[1..10, 0]` |
+| `NATION_IDS` | 阵营 ID 列表（11 = 中立） | `[1..11]` |
 | `KOSTS` | 卡牌费用范围 | `[0..7]` |
 | `IMAGE_BASE_URL` | 修改路径里的语言段即可切换语言 | `.../zh-Hans/` |
 
