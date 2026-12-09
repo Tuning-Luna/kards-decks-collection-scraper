@@ -6,8 +6,8 @@ from curl_cffi.requests import ProxySpec
 API_URL = "https://herokuapi.kards.com/graphql"
 
 # 卡牌图片基础 URL
-# v53 = 澳新风暴火山环带扩展包；zh-Hans = 简中语言
-IMAGE_BASE_URL = "https://www.kards.com/images/card/v53/zh-Hans/"
+# v53 = 战火号召；zh-Hans = 简中语言
+IMAGE_BASE_URL = "https://www.kards.com/images/card/v55/zh-Hans/"
 
 # ---- 代理配置 ----
 PROXIES: ProxySpec = {
@@ -55,7 +55,6 @@ HEADERS = {
 KOSTS = [0, 1, 2, 3, 4, 5, 6, 7]
 
 # 国家 ID 列表（11 = 中立）
-# 中立不是 0：nationIds 传 0 服务端返回空集，传 11 才返回 faction 为 Neutral 的卡牌
 NATION_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 # 国家 ID → 中文名称
